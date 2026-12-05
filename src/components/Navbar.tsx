@@ -183,10 +183,6 @@ export default function Navbar() {
             </a>
           </div>
 
-          <div className="text-[11px] text-ivory/50 flex items-start gap-2 pt-1 leading-relaxed">
-            <MapPin size={13} className="text-gold shrink-0 mt-0.5" />
-            <span>Madipakkam, Chennai, Tamil Nadu 600091</span>
-          </div>
         </div>
       </div>
     </>
