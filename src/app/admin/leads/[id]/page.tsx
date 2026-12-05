@@ -5,21 +5,39 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useRequireAdmin } from "@/lib/adminAuth";
 import { api } from "@/lib/api";
-import { ArrowLeft, Phone, Mail, MapPin, Building, Home, Ruler, Palette, DollarSign, Calendar, MessageSquare, Bot } from "lucide-react";
+import {
+  ArrowLeft,
+  Phone,
+  Mail,
+  MapPin,
+  Building,
+  Home,
+  Ruler,
+  Palette,
+  Coins,
+  Calendar,
+  Target,
+  User,
+} from "lucide-react";
 
 type Lead = {
   id: string;
   name: string | null;
   phone: string | null;
   email: string | null;
+  address?: string | null;
   location: string | null;
   property_type: string | null;
   project_type: string | null;
+  site_stage?: string | null;
   property_size: string | null;
   design_style: string | null;
   budget: string | null;
   timeline: string | null;
+  start_date?: string | null;
+  completion_date?: string | null;
   requirements: string | null;
+  source?: string | null;
   lead_status: string;
 };
 
@@ -30,6 +48,13 @@ type Conversation = {
 };
 
 const STATUSES = ["Enquired", "Pending", "Confirmed", "Completed", "Reject"];
+
+function formatDateValue(raw?: string | null) {
+  if (!raw) return null;
+  const parsed = new Date(`${raw}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return raw;
+  return parsed.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
 
 export default function AdminLeadDetailPage() {
   const { token, checked } = useRequireAdmin();
@@ -65,16 +90,26 @@ export default function AdminLeadDetailPage() {
   if (!checked || !token) return null;
   if (!lead) return <div className="px-6 py-12 text-center text-xs text-ivory/50">Loading lead details...</div>;
 
-  const specs = [
-    { label: "Phone Number", value: lead.phone, icon: Phone },
+  const contactRows = [
+    { label: "Full Name", value: lead.name, icon: User },
+    { label: "Mobile Number", value: lead.phone, icon: Phone },
     { label: "Email Address", value: lead.email, icon: Mail },
-    { label: "Location", value: lead.location, icon: MapPin },
-    { label: "Property Type", value: lead.property_type, icon: Home },
-    { label: "Project Scope", value: lead.project_type, icon: Building },
-    { label: "Floor Area", value: lead.property_size ? `${lead.property_size} sq.ft` : null, icon: Ruler },
-    { label: "Design Style", value: lead.design_style, icon: Palette },
-    { label: "Budget", value: lead.budget, icon: DollarSign },
-    { label: "Timeline", value: lead.timeline, icon: Calendar },
+    { label: "Address", value: lead.address, icon: MapPin },
+  ];
+
+  const projectRows = [
+    { label: "Site Location", value: lead.location, icon: MapPin },
+    { label: "Estimated Budget", value: lead.budget, icon: Coins },
+    { label: "Current Site Stage", value: lead.site_stage || lead.property_type, icon: Home },
+    { label: "Expected Start Date", value: formatDateValue(lead.start_date), icon: Calendar },
+    {
+      label: "Completion / Deadline",
+      value: formatDateValue(lead.completion_date) || (!lead.start_date ? lead.timeline : null),
+      icon: Target,
+    },
+    ...(lead.project_type ? [{ label: "Project Scope", value: lead.project_type, icon: Building }] : []),
+    ...(lead.property_size ? [{ label: "Floor Area", value: `${lead.property_size} sq.ft`, icon: Ruler }] : []),
+    ...(lead.design_style ? [{ label: "Design Style", value: lead.design_style, icon: Palette }] : []),
   ];
 
   return (
@@ -89,9 +124,16 @@ export default function AdminLeadDetailPage() {
             <ArrowLeft size={13} />
             <span>Back to Leads</span>
           </Link>
-          <h1 className="font-display text-3xl font-semibold text-ivory">
-            {lead.name || "Customer"}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-3xl font-semibold text-ivory">
+              {lead.name || "Customer"}
+            </h1>
+            {lead.source && (
+              <span className="border border-gold/30 bg-gold/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-gold">
+                {lead.source}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Status Selector Bar */}
@@ -115,16 +157,46 @@ export default function AdminLeadDetailPage() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-12">
-        {/* Left Column: Details */}
+        {/* Left Column: Structured Contact & Project Cards */}
         <div className="space-y-6 lg:col-span-5">
-          <div className="border border-white/10 bg-[#0C0C0B] p-6">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-gold font-medium">Customer Details</span>
-            <div className="mt-4 divide-y divide-white/5">
-              {specs.map((item) => {
+          {/* Contact Details Card */}
+          <div className="overflow-hidden border border-gold/25 bg-[#0C0C0B]">
+            <div className="bg-[#F2DFB5] px-5 py-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#080808]">
+                Contact Details
+              </span>
+            </div>
+            <div className="divide-y divide-white/5 px-5 py-1">
+              {contactRows.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div key={item.label} className="py-3 flex items-start justify-between gap-4 text-xs">
-                    <span className="flex items-center gap-2 text-ivory/50 font-mono text-[11px]">
+                    <span className="flex items-center gap-2 text-ivory/50 font-mono text-[11px] shrink-0">
+                      <Icon size={13} className="text-gold shrink-0" />
+                      {item.label}
+                    </span>
+                    <span className="font-medium text-ivory text-right whitespace-pre-line">
+                      {item.value || "—"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Project Details Card */}
+          <div className="overflow-hidden border border-gold/25 bg-[#0C0C0B]">
+            <div className="bg-[#F2DFB5] px-5 py-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#080808]">
+                Project Details
+              </span>
+            </div>
+            <div className="divide-y divide-white/5 px-5 py-1">
+              {projectRows.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.label} className="py-3 flex items-start justify-between gap-4 text-xs">
+                    <span className="flex items-center gap-2 text-ivory/50 font-mono text-[11px] shrink-0">
                       <Icon size={13} className="text-gold shrink-0" />
                       {item.label}
                     </span>
@@ -137,14 +209,15 @@ export default function AdminLeadDetailPage() {
             </div>
           </div>
 
-          {lead.requirements && (
-            <div className="border border-white/10 bg-[#0C0C0B] p-6">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-gold">Inquiry Narrative</span>
-              <p className="mt-3 text-xs leading-relaxed text-ivory/80 whitespace-pre-line">
-                {lead.requirements}
-              </p>
-            </div>
-          )}
+          {/* Additional Requirements Card */}
+          <div className="border border-white/10 bg-[#0C0C0B] p-6">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-gold">
+              Additional Requirements / Preferences
+            </span>
+            <p className="mt-3 text-xs leading-relaxed text-ivory/80 whitespace-pre-line">
+              {lead.requirements || "No additional requirements noted."}
+            </p>
+          </div>
         </div>
 
         {/* Right Column: Interactive Chat Concierge Transcripts */}

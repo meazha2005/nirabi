@@ -83,16 +83,23 @@ function initSQLiteSchema(db) {
       );
     `);
 
-    // Insert default admin user if not exists
+    // Insert default admin user if not exists, and replace legacy default hash
     db.run(`
       INSERT OR IGNORE INTO ${usersTable} (id, name, email, hashed_password, role)
       VALUES (
         'admin-nirabi-studio-seed-01',
         'NIRABI Admin',
         'admin@nirabi.studio',
-        '$2a$10$k21gwiIh3CP9RzdmBzX6m.KSBfgNy5.HDX49qy/ruNhjAKUokOE8m',
+        '$2a$10$8c7jLoclQ2EAyEwtgsUEoO1mvGNnObHo8lyXIH1M15UjzeQmNDXT.',
         'admin'
       );
+    `);
+
+    db.run(`
+      UPDATE ${usersTable}
+      SET hashed_password = '$2a$10$8c7jLoclQ2EAyEwtgsUEoO1mvGNnObHo8lyXIH1M15UjzeQmNDXT.'
+      WHERE email = 'admin@nirabi.studio'
+        AND hashed_password = '$2a$10$k21gwiIh3CP9RzdmBzX6m.KSBfgNy5.HDX49qy/ruNhjAKUokOE8m';
     `);
 
     db.run(`
@@ -101,14 +108,18 @@ function initSQLiteSchema(db) {
         name TEXT,
         phone TEXT,
         email TEXT,
+        address TEXT,
         location TEXT,
         property_type TEXT,
         project_type TEXT,
+        site_stage TEXT,
         property_size TEXT,
         rooms TEXT,
         design_style TEXT,
         budget TEXT,
         timeline TEXT,
+        start_date TEXT,
+        completion_date TEXT,
         requirements TEXT,
         lead_score INTEGER DEFAULT 0,
         lead_status TEXT DEFAULT 'Enquired',
@@ -118,6 +129,23 @@ function initSQLiteSchema(db) {
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
     `);
+
+    // Migrate existing SQLite leads table safely if columns are missing
+    db.all(`PRAGMA table_info(${leadsTable})`, [], (err, rows) => {
+      if (err || !Array.isArray(rows)) return;
+      const existing = new Set(rows.map((r) => r.name));
+      const additions = [
+        ['address', 'TEXT'],
+        ['site_stage', 'TEXT'],
+        ['start_date', 'TEXT'],
+        ['completion_date', 'TEXT'],
+      ];
+      for (const [col, colType] of additions) {
+        if (!existing.has(col)) {
+          db.run(`ALTER TABLE ${leadsTable} ADD COLUMN ${col} ${colType}`);
+        }
+      }
+    });
 
     db.run(`
       CREATE TABLE IF NOT EXISTS ${convsTable} (
@@ -235,14 +263,18 @@ async function initTables() {
         name VARCHAR(120),
         phone VARCHAR(20),
         email VARCHAR(255),
+        address TEXT,
         location VARCHAR(120),
         property_type VARCHAR(80),
         project_type VARCHAR(80),
+        site_stage VARCHAR(100),
         property_size VARCHAR(80),
         rooms VARCHAR(120),
         design_style VARCHAR(120),
         budget VARCHAR(80),
         timeline VARCHAR(80),
+        start_date VARCHAR(40),
+        completion_date VARCHAR(40),
         requirements TEXT,
         lead_score INT DEFAULT 0,
         lead_status ENUM('Enquired', 'Pending', 'Confirmed', 'Completed', 'Reject') DEFAULT 'Enquired',
@@ -292,9 +324,73 @@ async function initTables() {
   console.log(`[Database] All nbs_ tables verified with prefix "${TABLE_PREFIX}"`);
 }
 
+/**
+ * Ensures extended contact/project columns exist on leads table once per process.
+ */
+async function ensureLeadColumns() {
+  if (globalThis.__nirabi_lead_cols_verified) return;
+  if (globalThis.__nirabi_lead_cols_promise) {
+    return globalThis.__nirabi_lead_cols_promise;
+  }
+
+  globalThis.__nirabi_lead_cols_promise = (async () => {
+    const leadsTable = `${TABLE_PREFIX}leads`;
+    try {
+      let cols;
+      if (globalThis.__nirabi_use_sqlite) {
+        cols = await query(`PRAGMA table_info(${leadsTable})`);
+      } else {
+        try {
+          cols = await query(`SHOW COLUMNS FROM ${leadsTable}`);
+        } catch (err) {
+          if (globalThis.__nirabi_use_sqlite) {
+            cols = await query(`PRAGMA table_info(${leadsTable})`);
+          } else {
+            throw err;
+          }
+        }
+      }
+
+      const existing = new Set(
+        (Array.isArray(cols) ? cols : []).map((c) => c.Field || c.name)
+      );
+
+      const needed = [
+        ['address', 'TEXT'],
+        ['site_stage', 'VARCHAR(100)'],
+        ['start_date', 'VARCHAR(40)'],
+        ['completion_date', 'VARCHAR(40)'],
+      ];
+
+      for (const [colName, colType] of needed) {
+        if (!existing.has(colName)) {
+          const sqliteType = colType === 'TEXT' ? 'TEXT' : 'TEXT';
+          const ddlType = globalThis.__nirabi_use_sqlite ? sqliteType : colType;
+          try {
+            await query(`ALTER TABLE ${leadsTable} ADD COLUMN ${colName} ${ddlType}`);
+          } catch (alterErr) {
+            // Ignore duplicate column races if another worker altered first
+            if (!String(alterErr.message || '').toLowerCase().includes('duplicate')) {
+              console.warn(`[Database] Could not add column ${colName}:`, alterErr.message);
+            }
+          }
+        }
+      }
+      globalThis.__nirabi_lead_cols_verified = true;
+    } catch (err) {
+      console.warn('[Database] ensureLeadColumns skipped:', err.message);
+    } finally {
+      globalThis.__nirabi_lead_cols_promise = null;
+    }
+  })();
+
+  return globalThis.__nirabi_lead_cols_promise;
+}
+
 module.exports = {
   query,
   initTables,
   initDB: initTables,
+  ensureLeadColumns,
   TABLE_PREFIX,
 };

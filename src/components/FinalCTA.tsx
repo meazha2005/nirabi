@@ -49,7 +49,7 @@ export default function FinalCTA() {
               className="flex items-center gap-3 text-xs text-ivory/80 transition-colors hover:text-gold"
             >
               <Phone size={15} className="text-gold shrink-0" />
-              <span>+91 95431 17399</span>
+              <span>{siteConfig.contact.phoneDisplay}</span>
             </a>
             <a
               href={`mailto:${siteConfig.contact.email}`}
@@ -60,7 +60,7 @@ export default function FinalCTA() {
             </a>
             <div className="flex items-center gap-3 text-xs text-ivory/70">
               <MapPin size={15} className="text-gold shrink-0" />
-              <span className="truncate">Madipakkam, Chennai 600091</span>
+              <span className="truncate">Nanganallur, Chennai 600061</span>
             </div>
           </div>
         </div>

@@ -1,39 +1,45 @@
 const PHASES = [
   {
     step: "01",
-    phase: "Site Visit & Discussion",
-    summary: "We visit your property, take accurate room measurements, and discuss what you and your family need.",
-    deliverable: "Floor Measurements & Plan",
+    phase: "Site Visit & Initial Discussion",
+    summary:
+      "We begin by visiting your property, understanding your requirements, taking accurate site measurements, and discussing your design preferences, lifestyle, and project expectations.",
+    deliverable: "Site Measurements & Initial Requirement Assessment",
   },
   {
     step: "02",
-    phase: "Layout Planning",
-    summary: "We design smart room layouts showing where furniture, wardrobes, and kitchen cabinets fit best.",
-    deliverable: "2D Furniture Layout Plan",
+    phase: "Basic Layout & Rough Quotation",
+    summary:
+      "Based on the site measurements and your requirements, we prepare a basic furniture layout to establish the space planning. Using this preliminary scope, we provide an approximate quotation to help you understand the initial project budget.",
+    deliverable: "Basic Layout Plan & Preliminary Cost Estimate",
   },
   {
     step: "03",
-    phase: "3D Visuals & Quotation",
-    summary: "We show you photorealistic 3D views of each room so you can see colors, lights, and finishes before we start.",
-    deliverable: "Realistic 3D Views & Clear Quote",
+    phase: "3D Visualization & Design Finalization",
+    summary:
+      "We transform the approved layout into detailed 3D visualizations. Explore your interiors through realistic renders, experience colour combinations, finishes, lighting, and furniture designs, and finalize every detail before execution begins.",
+    deliverable: "Photorealistic 3D Views & Finalized Design Concepts",
   },
   {
     step: "04",
-    phase: "Material Selection",
-    summary: "Together, we pick the right plywood, laminates, countertops, paints, and hardware fittings to match your budget.",
-    deliverable: "Approved Material Samples",
+    phase: "Material Selection & Final Quotation",
+    summary:
+      "Once the 3D designs are finalized, we prepare a detailed quotation based on the approved design and scope of work. We then guide you through selecting laminates, plywood, hardware, finishes, countertops, and other materials that suit your design and budget.",
+    deliverable: "Detailed Final Quotation & Approved Material Specifications",
   },
   {
     step: "05",
-    phase: "Execution & Quality Check",
-    summary: "Our carpenters, electricians, and painters work on-site under strict daily supervision with weekly photo updates.",
-    deliverable: "Multi-Stage Quality Check",
+    phase: "Factory Production & Execution",
+    summary:
+      "With the designs and materials approved, we move into factory production. Our team processes custom furniture, modular units, wardrobes, and other specified interior components with careful attention to measurements, finishing, and quality standards.",
+    deliverable: "Customized Furniture Production & Pre-Installation Quality Checks",
   },
   {
     step: "06",
-    phase: "Deep Clean & Handover",
-    summary: "We carry out full deep cleaning, check all doors, drawers, and lights, and hand you the keys with our warranty.",
-    deliverable: "Move-In Ready Home & Warranty",
+    phase: "On-Site Execution, Quality Check & Handover",
+    summary:
+      "Our team brings everything together through systematic on-site installation and execution. We coordinate the finishing works, inspect every detail, conduct quality checks, and complete a thorough deep cleaning before handing over your beautifully finished space.",
+    deliverable: "Completed Interiors, Final Quality Inspection & Clean Handover",
   },
 ];
 
@@ -47,11 +53,11 @@ export default function DesignProcess() {
               How We Work
             </span>
             <h2 className="mt-2 font-display text-3xl text-ivory sm:text-4xl">
-              Our Simple 6-Step Process
+              Our 6-Step Design &amp; Execution Process
             </h2>
           </div>
-          <p className="max-w-xs text-xs leading-relaxed text-ivory/70">
-            From our first conversation to the day we hand over your keys, here is how we make it simple.
+          <p className="max-w-sm text-xs leading-relaxed text-ivory/70">
+            From the first site visit to the final handover, we make your interior journey simple, transparent, and seamless.
           </p>
         </div>
 

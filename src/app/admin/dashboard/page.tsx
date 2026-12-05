@@ -21,7 +21,11 @@ type Lead = {
   name: string | null;
   phone: string | null;
   email?: string | null;
+  location?: string | null;
+  site_stage?: string | null;
+  property_type?: string | null;
   project_type: string | null;
+  budget?: string | null;
   lead_status: string;
   lead_tier: string;
   created_at: string;
@@ -177,10 +181,10 @@ export default function AdminDashboardPage() {
             <thead className="border-b border-white/10 bg-[#0F0F0E] font-mono text-[10px] uppercase text-ivory/40">
               <tr>
                 <th className="px-6 py-3.5">Client</th>
-                <th className="px-6 py-3.5">Phone</th>
-                <th className="px-6 py-3.5">Project Type</th>
+                <th className="px-6 py-3.5">Mobile Number</th>
+                <th className="px-6 py-3.5">Site Location &amp; Stage</th>
+                <th className="px-6 py-3.5">Estimated Budget</th>
                 <th className="px-6 py-3.5">Status</th>
-                <th className="px-6 py-3.5">Tier</th>
                 <th className="px-6 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
@@ -200,19 +204,20 @@ export default function AdminDashboardPage() {
                     <td className="px-6 py-4 font-mono text-ivory/70">
                       {lead.phone || "—"}
                     </td>
-                    <td className="px-6 py-4 text-ivory/60 truncate max-w-[180px]">
-                      {lead.project_type || "Interior Design"}
+                    <td className="px-6 py-4 text-ivory/80 max-w-[220px]">
+                      <div className="truncate font-medium">
+                        {lead.location || "—"}
+                      </div>
+                      <div className="truncate text-[10px] text-ivory/50">
+                        {lead.site_stage || lead.property_type || lead.project_type || "Interior Design"}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 font-mono text-ivory/80">
+                      {lead.budget || "—"}
                     </td>
                     <td className="px-6 py-4">
                       <span className="border border-white/10 bg-[#141413] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-gold">
                         {lead.lead_status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`font-mono text-[10px] font-bold ${
-                        lead.lead_tier === "HOT" ? "text-amber-400" : lead.lead_tier === "WARM" ? "text-gold" : "text-ivory/50"
-                      }`}>
-                        {lead.lead_tier || "COLD"}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">

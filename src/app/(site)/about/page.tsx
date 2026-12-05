@@ -5,7 +5,7 @@ import FinalCTA from "@/components/FinalCTA";
 
 export const metadata: Metadata = {
   title: "About Us — NIRABI DESIGN STUDIO",
-  description: "Learn about NIRABI DESIGN STUDIO, our experienced team of interior designers and carpenters in Madipakkam, Chennai.",
+  description: "Learn about NIRABI DESIGN STUDIO, our experienced team of interior designers and carpenters in Nanganallur, Chennai.",
 };
 
 export default function AboutPage() {
@@ -14,14 +14,19 @@ export default function AboutPage() {
       <section className="relative border-b border-white/10 bg-[#080808] pb-16 pt-36 lg:pb-24 lg:pt-44">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-gold font-semibold">
-            About Us · Chennai Studio
+            About Us · NIRABI DESIGN STUDIO
           </span>
           <h1 className="mt-4 max-w-3xl font-display text-4xl text-ivory sm:text-5xl lg:text-6xl">
-            We design and build modern homes with honest craftsmanship.
+            Where creativity meets timeless living.
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-ivory/80">
-            At NIRABI DESIGN STUDIO, we make home interiors simple, transparent, and long-lasting. Meet our team, explore our 6-step process, and see why homeowners across Chennai trust us with their dream homes.
-          </p>
+          <div className="mt-6 max-w-2xl space-y-4 text-base leading-relaxed text-ivory/80">
+            <p>
+              At NIRABI DESIGN STUDIO, we craft interiors that bring elegance, comfort, and individuality together. Every corner, texture, and finish is carefully considered to create spaces that are both visually stunning and effortlessly functional.
+            </p>
+            <p className="text-ivory/90 font-medium">
+              We believe great design is not just about how a space looks, but how it makes you feel.
+            </p>
+          </div>
         </div>
       </section>
 

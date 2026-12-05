@@ -14,9 +14,9 @@ export const siteConfig = {
   primaryCta: "Get Free Quote",
   secondaryCta: "Our Services",
   contact: {
-    phone: "9543117399",
-    phoneDisplay: "+91 95431 17399",
-    whatsapp: "919543117399",
+    phone: "9360526109",
+    phoneDisplay: "+91 93605 26109",
+    whatsapp: "919360526109",
     email: "nirabiinteriordesign@gmail.com",
     address: "1/37, Bharathiyar St, Moovarasanpet, Bharathiyar Nagar, Madipakkam, Chennai, Tambaram, Tamil Nadu 600091",
     shortAddress: "Madipakkam, Chennai, Tamil Nadu 600091",

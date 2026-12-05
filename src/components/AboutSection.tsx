@@ -20,13 +20,13 @@ export default function AboutSection() {
 
           <div className="space-y-6 text-sm leading-relaxed text-ivory/80 lg:col-span-7">
             <p>
-              NIRABI DESIGN STUDIO is an interior design and turnkey construction company based in Madipakkam, Chennai. We design and build complete interiors for independent villas, residential flats, duplexes, and commercial spaces across Chennai.
+              NIRABI DESIGN STUDIO is a Chennai-based interior design and turnkey execution studio, bringing design concepts and complete interior solutions under one roof.
             </p>
             <p>
-              We believe that good home interior should be practical, long-lasting, and stress-free. We listen to what you need, design floor layouts with plenty of walking space and natural light, and show you photorealistic 3D views so you can visualize everything clearly before execution starts.
+              From the first consultation and space planning to 3D visualization, material selection, custom furniture, and final execution, we take care of every detail.
             </p>
             <p>
-              Instead of outsourcing to unpredictable local subcontractors, NIRABI works with our own experienced carpenters, stone masons, false ceiling technicians, and painters. We take single-point responsibility for quality, schedule, and clean site handover.
+              Our approach is simple: one vision, one team, one seamless journey from concept to completion.
             </p>
 
             {/* Studio Metrics Matrix */}
@@ -45,7 +45,7 @@ export default function AboutSection() {
               </div>
               <div className="bg-[#0C0C0B] p-4 text-center">
                 <span className="font-display text-2xl font-bold text-gold">Chennai</span>
-                <span className="mt-1 block font-mono text-[10px] uppercase tracking-wider text-ivory/60">Madipakkam Studio</span>
+                <span className="mt-1 block font-mono text-[10px] uppercase tracking-wider text-ivory/60">Nanganallur Studio</span>
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { query, TABLE_PREFIX } from "@/db/mysql";
+import { query, ensureLeadColumns, TABLE_PREFIX } from "@/db/mysql";
 const { verifyAccessToken } = require("@/backend/security");
 
 async function verifyAdmin(req: NextRequest) {
@@ -16,6 +16,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    await ensureLeadColumns();
+
     const url = new URL(req.url);
     const status = url.searchParams.get("status");
     const search = url.searchParams.get("search");
@@ -33,9 +35,9 @@ export async function GET(req: NextRequest) {
     }
 
     if (search) {
-      whereClauses.push("(name LIKE ? OR phone LIKE ? OR email LIKE ? OR location LIKE ?)");
+      whereClauses.push("(name LIKE ? OR phone LIKE ? OR email LIKE ? OR location LIKE ? OR address LIKE ? OR site_stage LIKE ? OR budget LIKE ?)");
       const term = `%${search}%`;
-      params.push(term, term, term, term);
+      params.push(term, term, term, term, term, term, term);
     }
 
     const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : "";

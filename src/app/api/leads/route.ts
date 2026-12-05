@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
-import { query, TABLE_PREFIX } from "@/db/mysql";
+import { query, ensureLeadColumns, TABLE_PREFIX } from "@/db/mysql";
 const { scoreLead } = require("@/backend/lead_scoring");
 
 const INDIAN_PHONE_RE = /^(\+91[\-\s]?)?[6-9]\d{9}$/;
@@ -12,14 +12,18 @@ export async function POST(req: NextRequest) {
       name,
       phone,
       email,
+      address,
       location,
       property_type,
       project_type,
+      site_stage,
       property_size,
       rooms,
       design_style,
       budget,
       timeline,
+      start_date,
+      completion_date,
       requirements,
       source,
     } = body || {};
@@ -33,18 +37,64 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ detail: "Enter a valid Indian phone number" }, { status: 400 });
     }
 
-    const fields = { name, phone, email, location, property_type, project_type, property_size, rooms, design_style, budget, timeline, requirements };
+    await ensureLeadColumns();
+
+    const formattedTimeline =
+      timeline ||
+      (start_date && completion_date
+        ? `${start_date} to ${completion_date}`
+        : start_date
+          ? `Start: ${start_date}`
+          : completion_date
+            ? `Deadline: ${completion_date}`
+            : null);
+
+    const effectivePropertyType = property_type || site_stage || null;
+    const effectiveProjectType =
+      project_type || (site_stage === "Renovation Project" ? "Renovation Project" : "Interior Design Inquiry");
+
+    const fields = {
+      name,
+      phone,
+      email,
+      location,
+      property_type: effectivePropertyType,
+      project_type: effectiveProjectType,
+      property_size,
+      rooms,
+      design_style,
+      budget,
+      timeline: formattedTimeline,
+      requirements,
+    };
     const { score, tier } = scoreLead(fields);
     const leadId = uuidv4();
     const leadsTable = `${TABLE_PREFIX}leads`;
 
     await query(
-      `INSERT INTO ${leadsTable} (id, name, phone, email, location, property_type, project_type, property_size, rooms, design_style, budget, timeline, requirements, lead_score, lead_tier, lead_status, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO ${leadsTable} (id, name, phone, email, address, location, property_type, project_type, site_stage, property_size, rooms, design_style, budget, timeline, start_date, completion_date, requirements, lead_score, lead_tier, lead_status, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        leadId, name, phone, email || null, location || null,
-        property_type || null, project_type || null, property_size || null,
-        rooms || null, design_style || null, budget || null, timeline || null,
-        requirements || null, score, tier, "Enquired", source || "Contact Form"
+        leadId,
+        name,
+        phone,
+        email || null,
+        address || null,
+        location || null,
+        effectivePropertyType,
+        effectiveProjectType,
+        site_stage || null,
+        property_size || null,
+        rooms || null,
+        design_style || null,
+        budget || null,
+        formattedTimeline,
+        start_date || null,
+        completion_date || null,
+        requirements || null,
+        score,
+        tier,
+        "Enquired",
+        source || "Contact Form",
       ]
     );
 

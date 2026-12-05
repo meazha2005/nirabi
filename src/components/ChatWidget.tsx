@@ -158,7 +158,7 @@ export default function ChatWidget() {
         {
           role: "assistant",
           content:
-            "Thank you for contacting us! Please leave your phone number or call us directly at 9543117399, and we will assist you immediately.",
+            "Thank you for contacting us! Please leave your phone number or call us directly at 93605 26109, and we will assist you immediately.",
           time: getCurrentTimeString(),
         },
       ]);

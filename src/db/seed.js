@@ -138,7 +138,7 @@ async function seedData() {
 
   // Seed Admin User
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@nirabi.studio';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'adminpassword123';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'nirabi@2026admin';
   const existingUsers = await query(`SELECT * FROM ${usersTable} WHERE email = ?`, [adminEmail]);
 
   if (!existingUsers || existingUsers.length === 0) {

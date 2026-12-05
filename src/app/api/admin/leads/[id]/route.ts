@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { query, TABLE_PREFIX } from "@/db/mysql";
+import { query, ensureLeadColumns, TABLE_PREFIX } from "@/db/mysql";
 const { verifyAccessToken } = require("@/backend/security");
 
 async function verifyAdmin(req: NextRequest) {
@@ -14,6 +14,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   if (!(await verifyAdmin(req))) {
     return NextResponse.json({ detail: "Not authenticated" }, { status: 401 });
   }
+
+  await ensureLeadColumns();
 
   const { id } = params;
   const leadsTable = `${TABLE_PREFIX}leads`;
@@ -30,6 +32,8 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   if (!(await verifyAdmin(req))) {
     return NextResponse.json({ detail: "Not authenticated" }, { status: 401 });
   }
+
+  await ensureLeadColumns();
 
   const { id } = params;
   const leadsTable = `${TABLE_PREFIX}leads`;

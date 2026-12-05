@@ -4,19 +4,25 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRequireAdmin } from "@/lib/adminAuth";
 import { api } from "@/lib/api";
-import { Search, Download, Phone, MapPin, ArrowUpRight } from "lucide-react";
+import { Search, Download, Phone, MapPin, ArrowUpRight, Calendar } from "lucide-react";
 
 type Lead = {
   id: string;
   name: string | null;
   phone: string | null;
   email?: string | null;
+  address?: string | null;
   location?: string | null;
   property_type?: string | null;
   project_type: string | null;
+  site_stage?: string | null;
   property_size?: string | null;
   budget: string | null;
   design_style: string | null;
+  timeline?: string | null;
+  start_date?: string | null;
+  completion_date?: string | null;
+  requirements?: string | null;
   lead_status: string;
   lead_tier: string;
   created_at: string;
@@ -45,21 +51,38 @@ export default function AdminLeadsPage() {
 
   const exportCSV = () => {
     if (leads.length === 0) return;
-    const headers = ["Name", "Phone", "Email", "Location", "Property Type", "Project Scope", "Design Style", "Budget", "Status", "Date"];
+    const headers = [
+      "Name",
+      "Mobile Number",
+      "Email",
+      "Address",
+      "Site Location",
+      "Estimated Budget",
+      "Current Site Stage",
+      "Expected Start Date",
+      "Expected Completion / Deadline",
+      "Additional Requirements",
+      "Design Style",
+      "Status",
+      "Submitted Date",
+    ];
     const rows = leads.map((l) =>
       [
         l.name || "",
         l.phone || "",
         l.email || "",
+        l.address || "",
         l.location || "",
-        l.property_type || "",
-        l.project_type || "",
-        l.design_style || "",
         l.budget || "",
+        l.site_stage || l.property_type || "",
+        l.start_date || "",
+        l.completion_date || l.timeline || "",
+        l.requirements || "",
+        l.design_style || "",
         l.lead_status || "Enquired",
         new Date(l.created_at).toLocaleDateString(),
       ]
-        .map((field) => `"${field}"`)
+        .map((field) => `"${String(field).replace(/"/g, '""')}"`)
         .join(",")
     );
 
@@ -105,7 +128,7 @@ export default function AdminLeadsPage() {
           <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ivory/40" />
           <input
             type="text"
-            placeholder="Search name, phone, email, location..."
+            placeholder="Search name, mobile, address, site location, stage..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full border border-white/10 bg-[#141413] pl-9 pr-4 py-2 text-xs text-ivory placeholder-ivory/30 focus:border-gold focus:outline-none"
@@ -141,9 +164,9 @@ export default function AdminLeadsPage() {
           <table className="w-full text-left text-xs whitespace-nowrap min-w-[850px]">
             <thead className="border-b border-white/10 bg-[#0F0F0E] font-mono text-[10px] uppercase text-ivory/40">
               <tr>
-                <th className="px-5 py-3.5">Client Contact</th>
-                <th className="px-5 py-3.5">Scope &amp; Typology</th>
-                <th className="px-5 py-3.5">Budget &amp; Style</th>
+                <th className="px-5 py-3.5">Contact Details</th>
+                <th className="px-5 py-3.5">Site Location &amp; Stage</th>
+                <th className="px-5 py-3.5">Budget &amp; Timeline</th>
                 <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5">Date</th>
                 <th className="px-5 py-3.5 text-right">Action</th>
@@ -174,32 +197,49 @@ export default function AdminLeadsPage() {
                       {lead.name || "Unnamed Inquiry"}
                     </Link>
                     <div className="mt-1 flex items-center gap-2 font-mono text-[11px] text-ivory/60">
-                      <Phone size={11} className="text-gold" />
+                      <Phone size={11} className="text-gold shrink-0" />
                       {lead.phone || "—"}
                     </div>
-                    {lead.location && (
-                      <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-ivory/40">
-                        <MapPin size={10} className="text-gold" />
-                        {lead.location}
+                    {lead.address && (
+                      <div className="mt-0.5 text-[10px] text-ivory/45 max-w-[220px] truncate">
+                        {lead.address}
                       </div>
                     )}
                   </td>
 
                   <td className="px-5 py-4">
-                    <div className="font-medium text-ivory">
-                      {lead.project_type || lead.property_type || "Interior Architecture"}
+                    <div className="flex items-center gap-1.5 font-medium text-ivory">
+                      <MapPin size={12} className="text-gold shrink-0" />
+                      <span>{lead.location || "Unspecified Location"}</span>
                     </div>
-                    {lead.property_size && (
-                      <div className="font-mono text-[11px] text-ivory/40">
-                        {lead.property_size} sq.ft
-                      </div>
-                    )}
+                    <div className="mt-1 flex flex-wrap gap-1.5">
+                      {(lead.site_stage || lead.property_type) && (
+                        <span className="inline-block border border-white/10 bg-[#141413] px-2 py-0.5 font-mono text-[10px] text-ivory/70">
+                          {lead.site_stage || lead.property_type}
+                        </span>
+                      )}
+                      {lead.property_size && (
+                        <span className="font-mono text-[10px] text-ivory/40">
+                          {lead.property_size} sq.ft
+                        </span>
+                      )}
+                    </div>
                   </td>
 
                   <td className="px-5 py-4">
                     <div className="font-mono text-xs text-ivory">
                       {lead.budget || "Unspecified"}
                     </div>
+                    {(lead.start_date || lead.completion_date || lead.timeline) && (
+                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[10px] text-ivory/50">
+                        <Calendar size={10} className="text-gold shrink-0" />
+                        <span>
+                          {lead.start_date || lead.completion_date
+                            ? `${lead.start_date || "TBD"} → ${lead.completion_date || "TBD"}`
+                            : lead.timeline}
+                        </span>
+                      </div>
+                    )}
                     {lead.design_style && (
                       <span className="mt-1 inline-block border border-gold/30 bg-gold/10 px-2 py-0.5 font-mono text-[10px] text-gold">
                         {lead.design_style}

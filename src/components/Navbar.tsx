@@ -27,20 +27,20 @@ export default function Navbar() {
     <>
       <header
         style={{ transform: "translateZ(0)" }}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-out will-change-transform ${
+        className={`fixed inset-x-0 top-0 z-50 bg-[#F2DFB5] text-[#080808] transition-all duration-300 ease-out will-change-transform ${
           scrolled
-            ? "bg-[#090909]/95 backdrop-blur-md border-b border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.6)]"
-            : "bg-gradient-to-b from-[#080808]/90 via-[#080808]/40 to-transparent"
+            ? "border-b border-[#080808]/15 shadow-[0_6px_28px_rgba(0,0,0,0.45)]"
+            : "border-b border-[#080808]/10 shadow-[0_2px_16px_rgba(0,0,0,0.25)]"
         }`}
       >
         <div
-          className={`mx-auto flex max-w-7xl items-center justify-between px-6 transition-all duration-300 lg:px-10 ${
+          className={`mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 transition-all duration-300 lg:px-10 ${
             scrolled ? "h-20 py-3" : "h-24 py-5"
           }`}
         >
           {/* Brand Identity */}
-          <Link href="/" className="group flex items-center gap-3.5 focus:outline-none">
-            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-sm border border-gold/30 bg-[#121211] p-1 transition-colors group-hover:border-gold">
+          <Link href="/" className="group flex items-center gap-3 sm:gap-3.5 focus-visible:outline-[#080808]">
+            <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 overflow-hidden rounded-sm border border-[#080808] bg-[#080808] p-1 shadow-sm transition-transform duration-200 group-hover:scale-[1.03]">
               <Image
                 src="/logo.png"
                 alt="NIRABI DESIGN STUDIO"
@@ -50,10 +50,10 @@ export default function Navbar() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-display text-lg tracking-wider font-semibold text-ivory transition-colors group-hover:text-gold">
+              <span className="font-brand text-lg sm:text-xl font-bold tracking-[0.14em] sm:tracking-[0.16em] text-[#080808] leading-tight transition-opacity group-hover:opacity-80">
                 NIRABI
               </span>
-              <span className="text-[9px] uppercase tracking-[0.28em] text-gold/80 font-medium -mt-0.5">
+              <span className="font-brand text-[8.5px] sm:text-[9.5px] font-semibold uppercase tracking-[0.15em] sm:tracking-[0.22em] text-[#2A2215] -mt-0.5 whitespace-nowrap">
                 Design Studio · Chennai
               </span>
             </div>
@@ -67,13 +67,13 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group relative text-[12px] tracking-[0.14em] uppercase font-semibold transition-colors duration-200 ${
-                    active ? "text-gold" : "text-ivory/70 hover:text-ivory"
+                  className={`group relative text-[12px] tracking-[0.14em] uppercase font-semibold transition-colors duration-200 focus-visible:outline-[#080808] ${
+                    active ? "text-[#080808]" : "text-[#080808]/70 hover:text-[#080808]"
                   }`}
                 >
                   {item.label}
                   <span
-                    className={`absolute -bottom-1.5 left-0 h-[1.5px] bg-gold transition-all duration-200 ${
+                    className={`absolute -bottom-1.5 left-0 h-[1.5px] bg-[#080808] transition-all duration-200 ${
                       active ? "w-full" : "w-0 group-hover:w-full"
                     }`}
                   />
@@ -81,11 +81,11 @@ export default function Navbar() {
               );
             })}
 
-            <div className="h-4 w-px bg-white/15" />
+            <div className="h-4 w-px bg-[#080808]/20" />
 
             <Link
               href="/contact"
-              className="group relative inline-flex items-center gap-2 border border-gold/50 bg-gold/10 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-gold transition-all duration-200 hover:border-gold hover:bg-gold hover:text-near-black"
+              className="group relative inline-flex items-center gap-2 border border-[#080808] bg-[#080808] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F2DFB5] transition-all duration-200 hover:bg-[#1F1A13] focus-visible:outline-[#080808]"
             >
               <span>{siteConfig.primaryCta}</span>
               <ArrowUpRight size={13} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -96,7 +96,7 @@ export default function Navbar() {
           <button
             aria-label="Open menu"
             onClick={() => setOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-sm border border-white/15 bg-[#121211] text-ivory transition-colors hover:border-gold/50 hover:text-gold md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-sm border border-[#080808] bg-[#080808] text-[#F2DFB5] transition-colors hover:bg-[#1F1A13] focus-visible:outline-[#080808] md:hidden"
           >
             <Menu size={22} />
           </button>
@@ -111,20 +111,20 @@ export default function Navbar() {
         aria-hidden={!open}
       >
         {/* Mobile Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-5 bg-[#0D0D0C]">
+        <div className="flex items-center justify-between border-b border-[#080808]/15 px-6 py-5 bg-[#F2DFB5] text-[#080808]">
           <div className="flex items-center gap-3">
-            <div className="relative h-10 w-10 overflow-hidden rounded-sm border border-gold/30 bg-[#121211] p-1">
+            <div className="relative h-10 w-10 overflow-hidden rounded-sm border border-[#080808] bg-[#080808] p-1">
               <Image src="/logo.png" alt="NIRABI Logo" fill className="object-contain p-0.5" priority />
             </div>
             <div>
-              <div className="font-display text-base font-semibold text-ivory">NIRABI</div>
-              <div className="text-[9px] uppercase tracking-[0.24em] text-gold">Design Studio · Chennai</div>
+              <div className="font-brand text-base font-bold tracking-[0.16em] text-[#080808]">NIRABI</div>
+              <div className="font-brand text-[9px] font-semibold uppercase tracking-[0.2em] text-[#2A2215]">Design Studio · Chennai</div>
             </div>
           </div>
           <button
             aria-label="Close menu"
             onClick={() => setOpen(false)}
-            className="flex h-10 w-10 items-center justify-center rounded-sm border border-white/15 text-ivory/80 transition-colors hover:border-gold hover:text-gold"
+            className="flex h-10 w-10 items-center justify-center rounded-sm border border-[#080808] bg-[#080808] text-[#F2DFB5] transition-colors hover:bg-[#1F1A13]"
           >
             <X size={20} />
           </button>
